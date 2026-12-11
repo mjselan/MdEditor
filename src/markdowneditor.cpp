@@ -552,7 +552,7 @@ void MarkdownEditor::keyPressEvent(QKeyEvent *event)
             QStringLiteral("^(\\s*)([-*+]|(\\d{1,9})([.)]))(\\s+)(.*)$"));
         const auto m = listItem.match(textCursor().block().text(),
                                       0, QRegularExpression::NormalMatch,
-                                      QRegularExpression::AnchoredMatchOption);
+                                      QRegularExpression::AnchorAtOffsetMatchOption);
         if (m.hasMatch()) {
             const QString indent = m.captured(1);
             const QString marker = m.captured(2);

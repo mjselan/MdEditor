@@ -205,6 +205,11 @@ def abi_score(kit, spec, machine, platform_name=None):
             return -10  # repo's Windows build is MSVC (devcmd.bat)
         return 3 if ("msvc" in kit or "msvc" in spec) else 0
     # Linux / other POSIX
+    # Cross-compilation kits (Android, iOS, WebAssembly) can declare a
+    # linux-g++ spec and match the host arch by name ("64"), so rank
+    # them below any desktop kit.
+    if kit.startswith(("android", "ios", "wasm")):
+        return -10
     score = 0
     if machine == "aarch64":
         score += 3 if ("arm" in kit or "aarch64" in kit) else -10

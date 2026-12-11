@@ -368,7 +368,7 @@ QVariant MarkdownPreview::loadResource(int type, const QUrl &name)
 {
     if (type == QTextDocument::ImageResource && name.isRelative() && !m_documentDir.isEmpty()) {
         const QString path = m_documentDir + QLatin1Char('/')
-                             + name.toString(QUrl::FullyDecoded);
+                             + name.path(QUrl::FullyDecoded);
         const QImage image(path);
         if (!image.isNull()) {
             document()->addResource(QTextDocument::ImageResource, name, image);

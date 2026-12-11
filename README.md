@@ -1,4 +1,4 @@
-﻿# Markdown Editor
+# Markdown Editor
 
 A lightweight, offline Markdown editor with live preview, built with Qt 6 Widgets and CMake (C++20). Type Markdown on the left, see it rendered on the right. Runs natively on Windows, macOS, and Linux, follows your system light/dark theme, and exports to HTML and PDF. No account, telemetry, or network connection required.
 
@@ -130,6 +130,32 @@ From an elevated or Developer Command Prompt / PowerShell:
     ctest --preset debug
     ./build/debug/MarkdownEditor.app/Contents/MacOS/MarkdownEditor
 
+### Release build (all platforms)
+
+The `release` presets build with optimizations (`CMAKE_BUILD_TYPE=Release`) and disable unit tests (`BUILD_TESTING=OFF`), so `ctest` is not needed. Output goes to `build/release/`. Use the same Qt setup as above (`build/dev-env.cmake` or `QT_DIR`).
+
+    # Linux
+    cmake --preset release
+    cmake --build --preset release
+    ./build/release/markdowneditor
+
+    # Windows (MSVC, from the Developer Command Prompt)
+    cmake --preset release
+    cmake --build --preset release
+    build\release\markdowneditor.exe
+
+    # macOS
+    QT_DIR="$(brew --prefix qt)" cmake --preset release
+    cmake --build --preset release
+    ./build/release/MarkdownEditor.app/Contents/MacOS/MarkdownEditor
+
+For a universal macOS binary (Intel + Apple Silicon), use the `macos-universal` preset instead; it targets macOS 13.0 and is the preset consumed by `Installer/MacOS/macdeploy.sh`:
+
+    cmake --preset macos-universal
+    cmake --build --preset macos-universal
+
+To package a release build, see [Packaging & Installation](#packaging--installation) below.
+
 ---
 
 ## Build & Packaging Skills
@@ -186,7 +212,7 @@ Run the staging script (bundles dependencies via `ldd` and `patchelf`) and build
     ./Installer/Linux/linuxdeploy.sh
     ./Installer/Linux/make-installer.sh
 
-This produces `Installer/Linux/MarkdownEditor-<version>-installer.run`.
+This produces `Installer/Linux/MarkdownEditor-<version>-offline.run`.
 
 ---
 
