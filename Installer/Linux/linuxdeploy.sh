@@ -12,9 +12,10 @@
 #   5. stage the .desktop reference file and the PNG icon.
 #
 # Usage:
-#   QT_DIR=$HOME/Qt/6.11.1/gcc_64 ./Installer/Linux/linuxdeploy.sh
+#   ./Installer/Linux/linuxdeploy.sh
 #
-# QT_DIR may be omitted when qmake6/qmake is on PATH. Set
+# QT_DIR may be omitted: tools/find_env.py probes env/PATH/well-known
+# roots version-agnostically (see also the qmake fallback below). Set
 # MARKDOWNEDITOR_PRESET to use a different CMake preset (default: release).
 #
 # Target: Ubuntu 24.04 and later (x86_64). Build on the oldest Ubuntu you
@@ -54,10 +55,24 @@ find_qt_dir() {
         fi
     done
 
-    # Well-known locations: Qt online installer default, then system Qt.
+    # Version-agnostic locator: probes $QT_DIR/$Qt6_DIR/
+    # $CMAKE_PREFIX_PATH/PATH qmake, then globs well-known roots and
+    # validates Qt >= the CMakeLists.txt minimum. No version is
+    # baked in; the hardcoded list below is only a last resort.
+    if command -v python3 >/dev/null 2>&1 && [[ -f "$REPO_ROOT/tools/find_env.py" ]]; then
+        local located
+        located="$(python3 "$REPO_ROOT/tools/find_env.py" --qt-dir 2>/dev/null || true)"
+        if [[ -n "$located" ]]; then
+            printf '%s\n' "$located"
+            return
+        fi
+    fi
+
+    # Last-resort well-known locations (any version), then system Qt.
     local candidate
     for candidate in \
-        "$HOME/Qt/6.11.1/gcc_64" \
+        "$HOME"/Qt/*/gcc_64 \
+        "$HOME"/Qt/*/linux_gcc_64 \
         /usr/lib/qt6 \
         /usr/lib/x86_64-linux-gnu/qt6; do
         if [[ -d "$candidate" ]]; then

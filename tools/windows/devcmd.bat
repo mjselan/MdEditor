@@ -22,6 +22,8 @@ if "%~1"=="" (
 set "SCRIPT_DIR=%~dp0"
 for %%I in ("%SCRIPT_DIR%..\..") do set "REPO_ROOT=%%~fI"
 
+if not defined QT_DIR call :find_qt
+rem Last-resort default only; :find_qt probes via tools\find_env.py first.
 if not defined QT_DIR set "QT_DIR=C:\Qt\6.11.1\msvc2022_64"
 if not defined VS_DIR call :find_vs
 if not defined VC_ARCH set "VC_ARCH=x64"
@@ -72,6 +74,14 @@ if errorlevel 1 (
 call %*
 set "RC=%ERRORLEVEL%"
 endlocal & exit /b %RC%
+
+rem --- Locate Qt via tools\find_env.py (version-agnostic probe of
+rem --- env/PATH/well-known roots); result in QT_DIR, left unset on failure --
+:find_qt
+where python >nul 2>nul
+if errorlevel 1 exit /b 0
+for /f "delims=" %%I in ('python "%REPO_ROOT%\tools\find_env.py" --qt-dir 2^>nul') do if not defined QT_DIR set "QT_DIR=%%I"
+exit /b 0
 
 rem --- Locate a Visual Studio install with MSVC C++ tools; result in VS_DIR --
 :find_vs

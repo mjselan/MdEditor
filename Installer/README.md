@@ -27,7 +27,7 @@ tools\windows\devcmd.bat Installer\Windows\make-installer.bat
 # Universal Intel + Apple Silicon:
 # MARKDOWNEDITOR_PRESET=macos-universal ./Installer/MacOS/macdeploy.sh
 # ./Installer/MacOS/make-installer.sh
-QT_DIR=$HOME/Qt/6.11.1/gcc_64 ./Installer/Linux/linuxdeploy.sh
+./Installer/Linux/linuxdeploy.sh   # Qt found automatically (tools/find_env.py); set QT_DIR only to override
 ./Installer/Linux/make-installer.sh
 ```
 

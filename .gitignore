@@ -67,6 +67,10 @@ Desktop.ini
 # Local temp / scratch
 tmp/
 
+# Python (tools/find_env.py, tests/test_find_env.py)
+__pycache__/
+*.pyc
+
 # Generated application icons (regenerate via the app_icon target)
 resources/app.ico
 resources/*.icns

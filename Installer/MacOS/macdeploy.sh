@@ -73,6 +73,17 @@ find_qt_dir() {
         fi
     done
 
+    # Version-agnostic locator: probes well-known roots/Homebrew and
+    # validates Qt >= the CMakeLists.txt minimum (no baked version).
+    if command -v python3 >/dev/null 2>&1 && [[ -f "$REPO_ROOT/tools/find_env.py" ]]; then
+        local located
+        located="$(python3 "$REPO_ROOT/tools/find_env.py" --qt-dir 2>/dev/null || true)"
+        if [[ -n "$located" ]]; then
+            printf '%s\n' "$located"
+            return
+        fi
+    fi
+
     if command -v brew >/dev/null 2>&1; then
         brew --prefix qt 2>/dev/null || true
     fi
