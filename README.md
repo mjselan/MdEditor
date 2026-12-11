@@ -187,7 +187,7 @@ This produces `Installer\Windows\MarkdownEditor-<version>-offline.exe`.
 * **Existing Installations & Upgrades:** When running the installer over an existing installation in the same folder, the installer prompts to confirm the replacement and cleanly uninstalls previous binaries and registry keys before writing the update.
 * **Silent / Unattended Install:**
 
-    Installer\Windows\MarkdownEditor-<version>-offline.exe install --default-answer --confirm-command TargetDir=C:/path/to/install
+      Installer\Windows\MarkdownEditor-<version>-offline.exe install --default-answer --confirm-command TargetDir=C:/path/to/install
 
 * **Uninstallation:** Run `maintenancetool.exe` from the Start Menu shortcut or the installation folder, or uninstall via **Windows Settings -> Installed Apps**.
 
@@ -202,8 +202,8 @@ This bundles the Qt runtime into `MarkdownEditor.app` and produces `Installer/Ma
 
 * **Universal (Intel + Apple Silicon) build:**
 
-    MARKDOWNEDITOR_PRESET=macos-universal ./Installer/MacOS/macdeploy.sh
-    ./Installer/MacOS/make-installer.sh
+      MARKDOWNEDITOR_PRESET=macos-universal ./Installer/MacOS/macdeploy.sh
+      ./Installer/MacOS/make-installer.sh
 
 ### Linux
 
