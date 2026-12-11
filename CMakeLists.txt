@@ -40,6 +40,7 @@ set(CORE_SOURCES
     src/markdowneditor.cpp
     src/markdownhighlighter.cpp
     src/markdownpreview.cpp
+    src/markdownhtmlsafety.cpp
     src/outlinepanel.cpp
     src/findreplacebar.cpp
     src/theme.cpp
@@ -51,6 +52,7 @@ set(CORE_HEADERS
     src/markdowneditor.h
     src/markdownhighlighter.h
     src/markdownpreview.h
+    src/markdownhtmlsafety.h
     src/outlinepanel.h
     src/findreplacebar.h
     src/theme.h

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "markdownpreview.h"
 
+#include "markdownhtmlsafety.h"
+
 #include <QDesktopServices>
 #include <QDir>
 #include <QImage>
@@ -259,6 +261,11 @@ QString renderMarkdownWithMath(const QString &rawMarkdown)
         text.replace(QStringLiteral("MATHPHCODEX%1X").arg(i), inlineCodes.at(i));
     for (int i = 0; i < codeBlocks.size(); ++i)
         text.replace(QStringLiteral("MATHPHFENCEX%1X").arg(i), codeBlocks.at(i));
+
+    // Escape unbalanced HTML-like tags ("<version>") so Qt's raw-HTML importer
+    // cannot swallow the rest of the document. Runs after math extraction, so
+    // formula HTML is never touched, and it is code-aware on its own.
+    text = sanitizeUnclosedHtmlTags(text);
 
     QTextDocument temp;
     temp.setMarkdown(text);

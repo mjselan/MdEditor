@@ -3,6 +3,7 @@
 
 #include "markdowneditor.h"
 #include "markdownhighlighter.h"
+#include "markdownhtmlsafety.h"
 #include "appicons.h"
 #include "findreplacebar.h"
 #include "mainwindow.h"
@@ -96,6 +97,13 @@ private slots:
     void applicationIconRendersAllSizes();
     void themeColorsPresent();
     void palettesDifferByMode();
+    void htmlSanitizeEscapesUnbalancedTags();
+    void htmlSanitizeLeavesCodeUntouched();
+    void htmlSanitizeKeepsBalancedHtmlAndAutolinks();
+    void previewKeepsTextAfterUnclosedPlaceholder();
+    void previewRendersBalancedHtml();
+    void previewStrayClosingTagIsLiteral();
+    void previewMathWithLessThanRenders();
 
 private:
     static void selectRange(MarkdownEditor &editor, int from, int to);
@@ -1007,6 +1015,131 @@ void TestCore::palettesDifferByMode()
     const QPalette light = theme::paletteFor(theme::Mode::Light);
     const QPalette dark = theme::paletteFor(theme::Mode::Dark);
     QVERIFY(light.color(QPalette::Window) != dark.color(QPalette::Window));
+}
+
+void TestCore::htmlSanitizeEscapesUnbalancedTags()
+{
+    // Unclosed placeholders are escaped so Qt renders them literally.
+    QCOMPARE(sanitizeUnclosedHtmlTags(QStringLiteral("Use <version> here")),
+             QStringLiteral("Use \\<version> here"));
+    // Unclosed <b> and stray </i> are both escaped; </b> never matched.
+    QCOMPARE(sanitizeUnclosedHtmlTags(QStringLiteral("<b>x</i>")),
+             QStringLiteral("\\<b>x\\</i>"));
+    // <i> is opened after <b> and never closed before </b>: escaped, pair kept.
+    QCOMPARE(sanitizeUnclosedHtmlTags(QStringLiteral("<b><i>x</b>")),
+             QStringLiteral("<b>\\<i>x</b>"));
+    // Void elements without a slash become self-closing.
+    QCOMPARE(sanitizeUnclosedHtmlTags(QStringLiteral("<br>")), QStringLiteral("<br/>"));
+    QCOMPARE(sanitizeUnclosedHtmlTags(QStringLiteral("a<img src=\"x.png\">b")),
+             QStringLiteral("a<img src=\"x.png\"/>b"));
+    // Not tags: digits, spaces after '<'.
+    QCOMPARE(sanitizeUnclosedHtmlTags(QStringLiteral("<123> < a >")),
+             QStringLiteral("<123> < a >"));
+    // A fully escaped placeholder is not escaped twice.
+    QCOMPARE(sanitizeUnclosedHtmlTags(QStringLiteral("\\<version>")),
+             QStringLiteral("\\<version>"));
+}
+
+void TestCore::htmlSanitizeLeavesCodeUntouched()
+{
+    const QStringList samples = {
+        QStringLiteral("```\n<version>\n```\n"),
+        QStringLiteral("~~~html\n<kit>\n~~~\n"),
+        QStringLiteral("```\n<version>"), // unclosed fence runs to EOF
+        QStringLiteral("Text\n\n    <version>\n\nMore\n"), // indented code
+        QStringLiteral("- item\n\n      <version> code\n"), // indented code inside a list item
+        QStringLiteral("Use `<version>` here"),
+        QStringLiteral("Use ``a`<kit>`` here"), // longer backtick run
+    };
+    for (const QString &sample : samples)
+        QCOMPARE(sanitizeUnclosedHtmlTags(sample), sample);
+
+    // Inline code span next to a real stray tag: only the stray tag changes.
+    QCOMPARE(sanitizeUnclosedHtmlTags(QStringLiteral("`<kit>` and <version>")),
+             QStringLiteral("`<kit>` and \\<version>"));
+}
+
+void TestCore::htmlSanitizeKeepsBalancedHtmlAndAutolinks()
+{
+    const QStringList samples = {
+        QStringLiteral("<b>hello</b> world"),
+        QStringLiteral("H<sub>2</sub>O"),
+        QStringLiteral("line<br/>break"),
+        QStringLiteral("<details>\n\n# Title\n\n</details>"),
+        QStringLiteral("<https://example.com> and <mailto:a@b.co>"),
+        QStringLiteral("<user@example.com>"),
+        QStringLiteral("<!-- note <version> -->"),
+        QStringLiteral("<!DOCTYPE html>"),
+        QStringLiteral("$a < b$ and $x<2$"),
+    };
+    for (const QString &sample : samples)
+        QCOMPARE(sanitizeUnclosedHtmlTags(sample), sample);
+}
+
+void TestCore::previewKeepsTextAfterUnclosedPlaceholder()
+{
+    MarkdownPreview preview;
+    QTextDocument doc;
+    doc.setPlainText(QStringLiteral(
+        "# Install\n\n"
+        "- Download <version> of the app\n\n"
+        "## Next Section\n\n"
+        "Some **bold text** and [link label](https://example.com).\n\n"
+        "    code block\n"));
+    preview.setSourceDocument(&doc);
+    preview.renderNow();
+
+    const QString text = preview.document()->toPlainText();
+    QVERIFY(text.contains(QStringLiteral("<version>")));
+    QVERIFY(text.contains(QStringLiteral("Next Section")));
+    QVERIFY(text.contains(QStringLiteral("bold text")));
+    QVERIFY(text.contains(QStringLiteral("link label")));
+    QVERIFY(text.contains(QStringLiteral("code block")));
+}
+
+void TestCore::previewRendersBalancedHtml()
+{
+    MarkdownPreview preview;
+    QTextDocument doc;
+    doc.setPlainText(QStringLiteral(
+        "<b>hello</b> world\n\nH<sub>2</sub>O\n\nline<br>break\n\nAfter text"));
+    preview.setSourceDocument(&doc);
+    preview.renderNow();
+
+    const QString text = preview.document()->toPlainText();
+    QVERIFY(text.contains(QStringLiteral("hello world")));
+    QVERIFY(text.contains(QStringLiteral("H2O")));
+    QVERIFY(text.contains(QStringLiteral("line")));
+    QVERIFY(text.contains(QStringLiteral("break")));
+    QVERIFY(text.contains(QStringLiteral("After text")));
+    QVERIFY(!text.contains(QStringLiteral("<br")));
+}
+
+void TestCore::previewStrayClosingTagIsLiteral()
+{
+    MarkdownPreview preview;
+    QTextDocument doc;
+    doc.setPlainText(QStringLiteral("Before\n\nstray </foo> here\n\nAfter text"));
+    preview.setSourceDocument(&doc);
+    preview.renderNow();
+
+    const QString text = preview.document()->toPlainText();
+    QVERIFY(text.contains(QStringLiteral("Before")));
+    QVERIFY(text.contains(QStringLiteral("</foo>")));
+    QVERIFY(text.contains(QStringLiteral("After text")));
+}
+
+void TestCore::previewMathWithLessThanRenders()
+{
+    MarkdownPreview preview;
+    QTextDocument doc;
+    doc.setPlainText(QStringLiteral("Inline $a < b$ holds.\n\nAfter text"));
+    preview.setSourceDocument(&doc);
+    preview.renderNow();
+
+    const QString text = preview.document()->toPlainText();
+    QVERIFY(text.contains(QStringLiteral("a < b")));
+    QVERIFY(text.contains(QStringLiteral("After text")));
 }
 
 QTEST_MAIN(TestCore)
