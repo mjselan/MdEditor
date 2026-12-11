@@ -25,7 +25,15 @@ kit (presence of qmake/`Qt6Config.cmake`, version >= the minimum
 parsed from `CMakeLists.txt`, host ABI fit), and likewise finds
 CMake, Ninja, and `binarycreator`. `python3 tools/find_env.py
 [--check|--json|--shell]`; unit tests in
-`tests/test_find_env.py`. `tools/windows/devcmd.bat`,
+`tests/test_find_env.py`. Its `--write-cmake` mode writes
+`build/dev-env.cmake`: a CMake-style file listing all suitable kits
+best-first with only the selected block uncommented — re-pick a kit
+by moving the `#` comments. The top-level `CMakeLists.txt` includes
+it before `find_package(Qt6)` (generated/gitignored, absent in CI),
+which is also why `cmake -C build/dev-env.cmake --preset …` alone
+would not work (the preset's `CMAKE_PREFIX_PATH=$env{QT_DIR}`
+overrides a `-C` file, verified empirically).
+`tools/windows/devcmd.bat`,
 `Installer/Linux/linuxdeploy.sh`, and
 `Installer/MacOS/macdeploy.sh` call it automatically, with their
 historical fixed defaults demoted to last-resort fallbacks.

@@ -55,6 +55,29 @@ python tools\find_env.py --shell bat > %TEMP%\mdeditor-env.bat && call %TEMP%\md
 (`Invoke-Expression (python tools\find_env.py --shell powershell)`
 is the PowerShell equivalent; unit tests: `python tests\test_find_env.py`.)
 
+Persistent alternative - a generated CMake-style file the user edits:
+
+```bat
+python tools\find_env.py --write-cmake   :: writes build\dev-env.cmake
+cmake --preset debug                     :: no QT_DIR needed afterwards
+```
+
+`build\dev-env.cmake` lists every suitable kit best-first with only
+the selected block uncommented (`set(QT_DIR ... CACHE ... FORCE)` +
+`set(CMAKE_PREFIX_PATH ...)`); to switch kits, comment the selected
+pair and uncomment another, then reconfigure. The top-level
+`CMakeLists.txt` includes it (only when `PROJECT_IS_TOP_LEVEL`,
+before `find_package(Qt6)`), so its normal-variable
+`CMAKE_PREFIX_PATH` wins over the preset's
+`CMAKE_PREFIX_PATH=$env{QT_DIR}` - which is also why plain
+`cmake -C build\dev-env.cmake --preset ...` does **not** work (the
+preset would override the `-C` file with the empty env value; this
+was verified empirically). The file is generated and gitignored;
+delete it to opt out, regenerate it after installing/removing Qt.
+It only affects CMake configure - packaging scripts still use
+env/probing (`$IFW_BIN`/`binarycreator` are informational comments
+in it).
+
 ## Recommended: `tools\windows\devcmd.bat`
 
 `devcmd.bat` wraps any command in a correctly initialised MSVC + Qt +

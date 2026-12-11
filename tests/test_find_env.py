@@ -71,6 +71,39 @@ class GlobFilterTest(unittest.TestCase):
             self.assertEqual([k.name for k in kits], ["gcc_64"])
 
 
+class RenderCmakeEnvTest(unittest.TestCase):
+    def fake_result(self):
+        def cand(ver, kit):
+            return {"qt_dir": f"/Qt/{ver}/{kit}", "qt_version": ver,
+                    "qt_kit": kit, "qmake": None, "qmake_spec": "linux-g++-64",
+                    "source": "glob", "abi_score": 3}
+        return {
+            "qt": cand("6.11.1", "gcc_64"),
+            "qt_candidates": [cand("6.11.1", "gcc_64"), cand("6.10.3", "gcc_64")],
+            "cmake": "/usr/bin/cmake", "cmake_version": "3.30.0",
+            "ninja": "/usr/bin/ninja", "binarycreator": None,
+            "windeployqt": None, "macdeployqt": None, "env": {},
+        }
+
+    def test_selected_uncommented_others_commented(self):
+        text = find_env.render_cmake_env(self.fake_result())
+        self.assertIn('set(QT_DIR "/Qt/6.11.1/gcc_64" CACHE PATH "Qt kit root" FORCE)', text)
+        self.assertIn('#set(QT_DIR "/Qt/6.10.3/gcc_64" CACHE PATH "Qt kit root" FORCE)', text)
+        self.assertIn('set(CMAKE_PREFIX_PATH "/Qt/6.11.1/gcc_64")', text)
+        self.assertIn('#set(CMAKE_PREFIX_PATH "/Qt/6.10.3/gcc_64")', text)
+        # exactly one uncommented QT_DIR assignment
+        active = [l for l in text.splitlines() if l.startswith("set(QT_DIR")]
+        self.assertEqual(len(active), 1)
+
+    def test_no_qt_renders_template_and_warning(self):
+        res = self.fake_result()
+        res["qt"] = None
+        res["qt_candidates"] = []
+        text = find_env.render_cmake_env(res)
+        self.assertIn('#set(QT_DIR "/path/to/Qt/<version>/<kit>"', text)
+        self.assertIn("message(WARNING", text)
+
+
 class AbiScoreTest(unittest.TestCase):
     def test_windows_prefers_msvc_over_mingw(self):
         msvc = find_env.abi_score("msvc2022_64", "win32-msvc", "x86_64", "win32")

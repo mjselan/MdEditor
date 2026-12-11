@@ -1,5 +1,12 @@
 You are an expert C++/Qt developer. Build a desktop Markdown editor application using Qt 6 (6.5+) and CMake. Target Windows, macOS, and Linux.
 
+Build environment, packaging, and agent skills
+
+- Do NOT hard-code Qt/tool install paths (e.g. `$HOME/Qt/<version>/<kit>`, `C:\Qt\<version>\...`) in commands, docs, or scripts, and do not hard-code a Qt version where the repo minimum (parsed from `CMakeLists.txt`: Qt 6.5+, CMake 3.21+) suffices.
+- Preferred Qt location, once per machine: `python tools/find_env.py --write-cmake` (`python3` on Linux/macOS). It probes `$QT_DIR`/`$Qt6_DIR`/`$CMAKE_PREFIX_PATH`/`qmake` on PATH, then well-known roots globbed version-agnostically, validates each kit, and writes `build/dev-env.cmake` listing every suitable kit best-first with only the selected block uncommented. The top-level `CMakeLists.txt` includes that file (top-level builds only) before `find_package(Qt6)`, so afterwards plain `cmake --preset debug` works with no env. Re-pick a kit by moving the `#` comments in that file and reconfiguring; regenerate it after installing/removing Qt; never commit it (`build/` is gitignored); deleting it opts out. One-off probing without a file: `python tools/find_env.py --check|--json|--verbose|--shell|--qt-dir`; an explicitly set `QT_DIR` still has highest precedence. Note: `cmake -C build/dev-env.cmake --preset ...` does NOT work here (the preset's `CMAKE_PREFIX_PATH=$env{QT_DIR}` overrides a `-C` file) — do not suggest it. Unit tests: `python tests/test_find_env.py`.
+- Linux/macOS packaging scripts (`Installer/Linux/linuxdeploy.sh`, `Installer/MacOS/macdeploy.sh`) and Windows `tools/windows/devcmd.bat` already call the locator, falling back to env/PATH/well-known probes; keep that pattern and demote any literal path to a last resort.
+- Before platform build/packaging work, load the matching project skill from `.opencode/skills/` by ID (index: `docs/skills.md`): build — `build-environment-windows`, `build-environment-linux`, `build-environment-macos`; packaging — `packaging-windows`, `packaging-linux`, `packaging-macos`. Treat the scripts, `CMakeLists.txt`/`CMakePresets.json`, and `docs/packaging.md` + `docs/packagingGeneral.md` as the source of truth; if a skill and the repo disagree, fix the skill in the same change.
+
 Architecture
 
 Use Qt Widgets (QMainWindow-based), not QML.

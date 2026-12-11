@@ -68,6 +68,19 @@ Licensed under [GPL-3.0-or-later](LICENSE.md).
 
 This project uses standard `CMakePresets.json` presets (`debug` and `release`).
 
+### Recommended first step (all platforms): locate Qt automatically
+
+Instead of hard-coding a machine-specific `QT_DIR` (e.g. `~/Qt/<version>/<kit>`), let the repo find your installed Qt/CMake/Ninja for you, once per machine:
+
+    python tools/find_env.py --write-cmake
+    # use `python3` instead of `python` on Linux/macOS
+
+    cmake --preset debug
+
+`--write-cmake` probes explicit env (`QT_DIR`, `Qt6_DIR`, `CMAKE_PREFIX_PATH`), `qmake` on `PATH`, then well-known install roots globbed version-agnostically; each candidate kit is validated (qmake/`Qt6Config.cmake` present, version at least the minimum in `CMakeLists.txt`, suitable ABI for your compiler/OS). It writes **`build/dev-env.cmake`**, a CMake-style file listing every suitable kit best-first with only the selected block uncommented (`set(QT_DIR ...)` + `set(CMAKE_PREFIX_PATH ...)`). The top-level `CMakeLists.txt` includes that file before `find_package(Qt6)`, so no environment variable is needed afterwards; on Windows `tools\windows\devcmd.bat` runs the same locator automatically. To use a different kit, comment out the selected block in `build/dev-env.cmake`, uncomment another one, and reconfigure. The file is generated and gitignored — do not commit it; delete it to opt out, and re-run `--write-cmake` after installing or removing a Qt version.
+
+One-off alternatives (no file written): `python tools/find_env.py --check` (verify Qt+CMake+Ninja are findable), `--json`, `--verbose` (list rejected candidates), `--shell` (`eval "$(python3 tools/find_env.py --shell)"`, or the `.bat`/PowerShell forms on Windows), `--qt-dir` (print just the prefix, e.g. `QT_DIR=$(python3 tools/find_env.py --qt-dir) cmake --preset debug`), and `--root <dir>` to search an extra install root. An explicitly set `QT_DIR` always outranks probing.
+
 ### Linux
 
     # Ubuntu / Debian dependencies
@@ -79,8 +92,10 @@ This project uses standard `CMakePresets.json` presets (`debug` and `release`).
     ctest --preset debug
     ./build/debug/markdowneditor
 
-    # Using a standalone Qt installation (e.g. Qt 6.11):
-    QT_DIR=~/Qt/6.11.1/gcc_64 cmake --preset debug
+    # Using a standalone Qt installation: prefer generating
+    # build/dev-env.cmake (see "Recommended first step" above),
+    # or override explicitly for one configure:
+    QT_DIR=/path/to/Qt/<version>/<kit> cmake --preset debug
     cmake --build --preset debug
 
 ### Windows (MSVC)
@@ -90,8 +105,10 @@ From an elevated or Developer Command Prompt / PowerShell:
     :: Initialize Visual Studio environment
     call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
 
-    :: Set Qt 6 and Ninja paths
-    set QT_DIR=C:\Qt\6.11.1\msvc2022_64
+    :: Set Qt 6 and Ninja paths (or generate build\dev-env.cmake
+    :: with `python tools\find_env.py --write-cmake` and skip QT_DIR;
+    :: devcmd.bat below does the locating for you)
+    set QT_DIR=C:\path\to\Qt\<version>\msvc2022_64
     set PATH=C:\Qt\Tools\Ninja;%PATH%
 
     :: Configure, build, and test
@@ -112,6 +129,18 @@ From an elevated or Developer Command Prompt / PowerShell:
     cmake --build --preset debug
     ctest --preset debug
     ./build/debug/MarkdownEditor.app/Contents/MacOS/MarkdownEditor
+
+---
+
+## Build & Packaging Skills
+
+Step-by-step build-environment and packaging instructions per platform live as project skills under [`.opencode/skills/`](.opencode/skills/) (full index, including topics **not** yet covered: [`docs/skills.md`](docs/skills.md)). OpenCode/agents load them by ID (shown below); humans can read the same files directly.
+
+| Platform | Build environment | Packaging |
+|---|---|---|
+| Windows | [`build-environment-windows`](.opencode/skills/build-environment-windows/SKILL.md) | [`packaging-windows`](.opencode/skills/packaging-windows/SKILL.md) |
+| Linux | [`build-environment-linux`](.opencode/skills/build-environment-linux/SKILL.md) | [`packaging-linux`](.opencode/skills/packaging-linux/SKILL.md) |
+| macOS | [`build-environment-macos`](.opencode/skills/build-environment-macos/SKILL.md) | [`packaging-macos`](.opencode/skills/packaging-macos/SKILL.md) |
 
 ---
 
@@ -154,7 +183,7 @@ This bundles the Qt runtime into `MarkdownEditor.app` and produces `Installer/Ma
 
 Run the staging script (bundles dependencies via `ldd` and `patchelf`) and build the installer:
 
-    QT_DIR=$HOME/Qt/6.11.1/gcc_64 ./Installer/Linux/linuxdeploy.sh
+    ./Installer/Linux/linuxdeploy.sh
     ./Installer/Linux/make-installer.sh
 
 This produces `Installer/Linux/MarkdownEditor-<version>-installer.run`.
@@ -166,7 +195,7 @@ This produces `Installer/Linux/MarkdownEditor-<version>-installer.run`.
 * **CI (`.github/workflows/ci.yml`):** Automatically compiles and runs unit tests on Windows, Linux, and macOS on every push and pull request.
 * **Releases (`.github/workflows/release.yml`):** Pushing a `v*` tag (e.g. `v1.0.5`) triggers automated release packaging for all three platforms and attaches the generated installers directly to the matching GitHub Release.
 
-See `docs/packaging.md` for detailed staging manifests and distribution internals.
+See `docs/packaging.md` for detailed staging manifests and distribution internals, and [`docs/skills.md`](docs/skills.md) for the build/packaging skill index.
 
 ---
 

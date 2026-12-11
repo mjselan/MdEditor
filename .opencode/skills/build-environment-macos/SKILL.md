@@ -66,6 +66,27 @@ QT_DIR=$(python3 tools/find_env.py --qt-dir) cmake --preset debug
 
 Unit tests (fake kits, no Qt needed): `python3 tests/test_find_env.py`.
 
+Persistent alternative - a generated CMake-style file the user edits:
+
+```bash
+python3 tools/find_env.py --write-cmake   # writes build/dev-env.cmake
+cmake --preset debug                      # no QT_DIR needed afterwards
+```
+
+It lists every suitable kit best-first with only the selected
+block uncommented (`set(QT_DIR ... CACHE ... FORCE)` +
+`set(CMAKE_PREFIX_PATH ...)`); to switch kits, comment the
+selected pair and uncomment another, then reconfigure. The
+top-level `CMakeLists.txt` includes it (only when
+`PROJECT_IS_TOP_LEVEL`, before `find_package(Qt6)`), so its
+normal-variable `CMAKE_PREFIX_PATH` wins over the preset's
+`CMAKE_PREFIX_PATH=$env{QT_DIR}` - which is also why plain
+`cmake -C build/dev-env.cmake --preset ...` does **not** work
+(the preset would override the `-C` file with the empty env
+value; verified empirically). Generated and gitignored; delete
+to opt out, regenerate after installing/removing Qt. CMake
+configure only - packaging scripts still use env/probing.
+
 ## Configure, build, test, run
 
 Presets (`CMakePresets.json`): generator Ninja,
