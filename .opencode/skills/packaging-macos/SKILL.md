@@ -36,7 +36,8 @@ MARKDOWNEDITOR_PRESET=macos-universal QT_DIR=/path/to/Qt/6.11.1/macos ./Installe
 ./Installer/MacOS/make-installer.sh
 ```
 
-This is the CI/release configuration (`macos-14` runner, Qt 6.11.1
+This is the CI/release configuration (`macos-15` runner — `macos-14`
+was retired 2026-11-02 — Qt 6.11.1
 `clang_64`, artifact kept 90 days; the GitHub Release asset is the
 permanent copy).
 

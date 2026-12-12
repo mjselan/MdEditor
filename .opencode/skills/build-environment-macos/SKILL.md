@@ -113,7 +113,8 @@ Homebrew prefix. Notes:
 - Run the app from inside the bundle as above; opening the `.app`
   with `open build/debug/MarkdownEditor.app` also works.
 - `test_core` forces `QT_QPA_PLATFORM=offscreen`, so `ctest` passes
-  headless. CI macOS job runs on `macos-14` with Qt 6.11.1
+  headless. CI macOS job runs on `macos-15` (arm64; the `macos-14`
+  images were retired 2026-11-02) with Qt 6.11.1
   (`clang_64`) installed via `jurplel/install-qt-action`, then exports
   `QT_DIR` from `qmake6 -query QT_INSTALL_PREFIX`.
 - Non-MSVC builds use `-Wall -Wextra -Wpedantic`; C++20, extensions
