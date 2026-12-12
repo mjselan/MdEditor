@@ -37,6 +37,7 @@ Licensed under [GPL-3.0-or-later](LICENSE.md).
 * **Outline Panel (`Ctrl+Shift+O`):** Collapsible sidebar listing document headings with click-to-jump navigation and active heading tracking as you scroll.
 * **Image Paste:** Pasting an image from the clipboard automatically creates an `assets/` subfolder adjacent to the saved document, writes the PNG, and inserts the relative Markdown image tag (`![image](assets/pasted-....png)`).
 * **Optional Spell Check:** Enabled automatically when KDE Frameworks 6 Sonnet is found at configure time. Highlights misspelled words with a theme-aware squiggle, provides suggestions and personal dictionary actions via right-click, and ignores version numbers and hashes.
+* **Built-in Help & About:** The Help menu (or `F1`) opens a concise in-app guide covering getting started, shortcuts, autosave, and export; About shows the actual version and copyright holder.
 
 > **Renderer note:** The preview uses Qt's built-in Markdown support; fenced code blocks are rendered as plain code blocks (no per-language token coloring). If GitHub-faithful rendering with JS syntax highlighting is ever needed, a `QWebEngineView` variant with a bundled renderer in a Qt resource can be introduced.
 
@@ -214,12 +215,19 @@ Run the staging script (bundles dependencies via `ldd` and `patchelf`) and build
 
 This produces `Installer/Linux/MarkdownEditor-<version>-offline.run`.
 
+To install a downloaded `.run` file, run it from a terminal — double-clicking it in a file manager will not work, as no desktop app is associated with executable `.run` files:
+
+    chmod +x MarkdownEditor-<version>-offline.run
+    ./MarkdownEditor-<version>-offline.run
+
+It installs to `~/MarkdownEditor` by default (no `sudo` needed); pass `--root /opt/MarkdownEditor` for a system-wide install or `--help` for options. Uninstall with `~/MarkdownEditor/maintenancetool`.
+
 ---
 
 ## Continuous Integration & Releases
 
 * **CI (`.github/workflows/ci.yml`):** Automatically compiles and runs unit tests on Windows, Linux, and macOS on every push and pull request.
-* **Releases (`.github/workflows/release.yml`):** Pushing a `v*` tag (e.g. `v1.0.5`) triggers automated release packaging for all three platforms and attaches the generated installers directly to the matching GitHub Release.
+* **Releases (`.github/workflows/release.yml`):** Pushing a `v*` tag (e.g. `v1.1.0`) triggers automated release packaging for all three platforms and attaches the generated installers directly to the matching GitHub Release.
 
 See `docs/packaging.md` for detailed staging manifests and distribution internals, and [`docs/skills.md`](docs/skills.md) for the build/packaging skill index.
 
