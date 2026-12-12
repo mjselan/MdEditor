@@ -3,6 +3,17 @@
 All notable changes to Markdown Editor are documented here. The format is
 loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.1.0] - 2026-12-12
+
+### Added
+- Built-in help: **Help > Markdown Editor Help...** (`F1`) opens a concise
+  guide to getting started, Markdown writing, shortcuts, find & replace,
+  view options, autosave, and export/print.
+
+### Changed
+- Copyright holder is now shown as Martin Selan in the About dialog, the
+  installer metadata (Publisher/Copyright), and the license notices.
+
 ## [1.0.6] - 2026-10-13
 
 ### Added

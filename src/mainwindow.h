@@ -87,6 +87,7 @@ private slots:
     void rebuildOutline();
     void onOutlineActivated(int cursorPosition);
 
+    void showHelp();
     void showAbout();
 
 private:
@@ -172,6 +173,7 @@ private:
     QAction *m_actionSmallerFont = nullptr;
     QAction *m_actionChooseFont = nullptr;
     QAction *m_actionSpellCheck = nullptr;
+    QAction *m_actionHelp = nullptr;
     QAction *m_actionAbout = nullptr;
 
     // Format actions (shared by Format menu and Format toolbar).

@@ -10,6 +10,8 @@
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDateTime>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QDockWidget>
 #include <QDragEnterEvent>
@@ -37,6 +39,7 @@
 #include <QStandardPaths>
 #include <QToolBar>
 #include <QStatusBar>
+#include <QTextBrowser>
 #include <QTextDocument>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -230,6 +233,10 @@ void MainWindow::createActions()
     connect(m_editor, &QPlainTextEdit::undoAvailable, m_actionUndo, &QAction::setEnabled);
     connect(m_editor, &QPlainTextEdit::redoAvailable, m_actionRedo, &QAction::setEnabled);
 
+    m_actionHelp = new QAction(tr("&Markdown Editor Help..."), this);
+    m_actionHelp->setShortcut(QKeySequence::HelpContents);
+    connect(m_actionHelp, &QAction::triggered, this, &MainWindow::showHelp);
+
     m_actionAbout = new QAction(tr("&About Markdown Editor"), this);
     connect(m_actionAbout, &QAction::triggered, this, &MainWindow::showAbout);
 
@@ -338,6 +345,8 @@ void MainWindow::createMenus()
     toolsMenu->addAction(m_actionSpellCheck);
 
     QMenu *helpMenu = menuBar()->addMenu(tr("&Help"));
+    helpMenu->addAction(m_actionHelp);
+    helpMenu->addSeparator();
     helpMenu->addAction(m_actionAbout);
 }
 
@@ -960,12 +969,102 @@ void MainWindow::updateWindowTitle()
     setWindowTitle(QStringLiteral("%1[*] - %2").arg(name, tr("Markdown Editor")));
 }
 
+void MainWindow::showHelp()
+{
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Markdown Editor Help"));
+    dialog.resize(640, 520);
+
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *browser = new QTextBrowser(&dialog);
+    browser->setOpenExternalLinks(false);
+    browser->setMarkdown(tr(R"MD(# Markdown Editor Help
+
+Markdown Editor is a lightweight, offline Markdown editor. Type on the
+left; the rendered preview on the right updates as you type, and the two
+panes scroll together.
+
+## Getting started
+
+- Create, open, save, and save-as files from the **File** menu, or drag a
+  `.md` or `.markdown` file onto the editor.
+- Recent files are listed under **File > Open Recent**.
+- An `*` in the title bar marks unsaved changes; you are prompted before
+  closing or opening another file.
+- The status bar shows live word, character, and line counts.
+
+## Writing Markdown
+
+Headings, bold, italic, strikethrough, links, images, lists, task lists,
+tables, blockquotes, inline code, and fenced code blocks are supported,
+with live syntax highlighting in the editor. Inline `$...$` and display
+`$$...$$` math is rendered as Unicode with sub/superscripts. Pressing
+Enter in a list continues the item (Enter on an empty item exits the
+list); Tab / Shift-Tab indent and unindent selected lines.
+
+### Formatting shortcuts
+
+Text formatting uses Ctrl on Windows/Linux (Cmd equivalents on macOS):
+
+- Bold `Ctrl+B`, Italic `Ctrl+I`, Strikethrough `Ctrl+Shift+K`
+- Headings 1-3 `Ctrl+1` to `Ctrl+3`, Normal text `Ctrl+0`
+- Link `Ctrl+K`, Inline Code `Ctrl+Shift+C`, Code Block `Ctrl+Shift+B`
+- Blockquote `Ctrl+Shift+Q`
+- Bulleted List `Ctrl+Shift+U`, Numbered List `Ctrl+Shift+N`
+
+## Find and replace
+
+Press `Ctrl+F` to search and `Ctrl+H` to replace, with live match
+counting, optional case sensitivity, and wrap-around.
+
+## View
+
+- **Outline** (`Ctrl+Shift+O`): sidebar listing document headings;
+  click a heading to jump to it.
+- **Theme**: follows your system light/dark appearance by default;
+  override it in **View > Theme** (the choice is remembered).
+- **Font**: `Ctrl++` / `Ctrl+-` change size, or pick a font in
+  **View > Choose Font**.
+
+## Files, autosave, and images
+
+Modified documents are snapshotted every 30 seconds for crash recovery;
+you are prompted to restore unsaved work after a crash. Pasting an image
+from the clipboard creates an `assets/` folder next to the saved document,
+writes the PNG there, and inserts a relative Markdown image link.
+
+## Export and print
+
+Use **File > Export HTML**, **File > Export PDF**, or **File > Print**
+(`Ctrl+P`). Printing always uses a light page style, even in dark mode.
+
+## Spell check
+
+If the optional KDE Sonnet libraries are available, enable **Tools >
+Spell Check**. Misspelled words are underlined; right-click for
+suggestions and personal-dictionary actions.
+
+## Privacy
+
+Markdown Editor runs fully offline: no account, telemetry, or network
+connection is required.
+)MD"));
+    layout->addWidget(browser);
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+
+    dialog.exec();
+}
+
 void MainWindow::showAbout()
 {
     QMessageBox::about(
         this, tr("About Markdown Editor"),
         tr("<h3>Markdown Editor %1</h3>"
            "<p>A cross-platform Markdown editor with live preview.</p>"
+           "<p>Copyright (C) 2026 Martin Selan</p>"
            "<p>Licensed under the GNU General Public License v3 or later.<br/>"
            "<a href=\"https://github.com/mjselan/MdEditor\">"
            "https://github.com/mjselan/MdEditor</a></p>")

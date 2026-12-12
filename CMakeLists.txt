@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(MarkdownEditor
-    VERSION 1.0.9
+    VERSION 1.1.0
     DESCRIPTION "Markdown Editor"
     LANGUAGES CXX)
 
@@ -89,7 +89,7 @@ if(APPLE)
         MACOSX_BUNDLE_GUI_IDENTIFIER "com.mdeditor.markdowneditor"
         MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
         MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
-        MACOSX_BUNDLE_COPYRIGHT "Copyright (C) MdEditor")
+        MACOSX_BUNDLE_COPYRIGHT "Copyright (C) 2026 Martin Selan")
     # Keep Qt's normal build-tree runtime path so the freshly built app can be
     # launched from the build directory.  Installer/MacOS/macdeploy.sh lets
     # macdeployqt rewrite the staged copy to use its bundled Frameworks.

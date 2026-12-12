@@ -11,6 +11,7 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName",      "MdEditor"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 Martin Selan"
             VALUE "FileDescription",  "Markdown Editor"
             VALUE "FileVersion",      "1.0.0.0"
             VALUE "InternalName",     "markdowneditor"
