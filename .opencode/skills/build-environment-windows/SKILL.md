@@ -204,6 +204,47 @@ DLL copy step (`KF6SonnetCore/Ui.dll` next to the exe,
   requires Ninja on `PATH`; `devcmd.bat` adds Qt's bundled Ninja.
 - Restart the terminal after installing VS/Qt/Ninja so `PATH` updates.
 
+### Qt Creator: stale MSVC toolset after a Visual Studio update
+
+Symptom (Build step, kit e.g. "Desktop Qt 6.11.1 MSVC2022 64bit"):
+
+    -- The CXX compiler identification is unknown
+    CMake Error at CMakeLists.txt:3 (project):
+      The CMAKE_CXX_COMPILER:
+        ...\VC\Tools\MSVC\<old-version>\bin\HostX64\x64\cl.exe
+        is not a full path to an existing compiler tool.
+      To use the JOM generator with Visual C++, cmake must be run from a
+      shell that can use the compiler cl from the command line...
+
+Cause: a VS update replaced the MSVC toolset (e.g. 14.51.x removed,
+14.52.x installed), but Qt Creator's toolchain registry
+(`%APPDATA%\QtProject\qtcreator\toolchains.xml`) and the kit still
+point at the deleted `cl.exe`, and the Qt Creator build directory's
+`CMakeCache.txt` froze that dead path as `CMAKE_CXX_COMPILER`.
+Command-line preset builds are unaffected (`devcmd.bat` finds VS
+fresh via `vswhere`/`vcvarsall` every time). Fix:
+
+1. Preferences > Kits > Compilers (C++): **Auto-detect** (or Add) so
+   the currently installed MSVC toolset is registered; delete stale
+   compiler entries for toolsets that no longer exist.
+2. Preferences > Kits > Kits: select the Desktop kit and set its
+   C++ compiler to the current MSVC entry. Optionally also switch
+   the kit's CMake generator from the Qt Creator default
+   `NMake Makefiles JOM` to **Ninja** (the generator this repo's
+   presets use; Qt ships it under `Tools\Ninja` and VS bundles one).
+3. Delete the Qt Creator build directory
+   (`build\Desktop_Qt_*_Release`) — a cached dead compiler path
+   survives kit fixes, so reconfiguring in place keeps failing.
+4. Run CMake again (Projects > Build > Run CMake, or press the
+   hammer). New cache should show
+   `CMAKE_CXX_COMPILER:FILEPATH=...\<current toolset>\...\cl.exe`
+   and that file must exist on disk.
+
+If Qt Creator still misbehaves, build from the command line instead
+(`tools\windows\devcmd.bat cmake --preset debug` etc. — see above) and
+open the preset build in Qt Creator, rather than fighting the IDE's
+kit autodetection.
+
 ## Not covered in the repo
 
 - `docs/qtenv.md` is stale: it lists Qt modules `Network, Concurrent`

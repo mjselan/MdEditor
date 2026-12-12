@@ -161,13 +161,13 @@ jobs:
           name: MarkdownEditor-windows
           path: Installer/Windows/MarkdownEditor-*-offline.exe
           if-no-files-found: error
-          retention-days: 90
+          retention-days: 3
 
   build-test-macos:
     # Build and test the native app, then publish a universal DMG as an
     # Actions artifact. The downloadable copy attached to a GitHub Release
     # is still managed separately by the release process.
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
 
